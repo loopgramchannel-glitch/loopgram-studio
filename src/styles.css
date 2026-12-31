@@ -199,6 +199,18 @@
  * 2. Register it in @theme inline as --color-<name>: var(--<name>)
  */
 
+/* Screen height: the classic unit everywhere, the newer phone-aware unit where it exists. */
+:root {
+  --app-vh: 100vh;
+  --app-svh: 100vh;
+}
+@supports (height: 100dvh) {
+  :root {
+    --app-vh: 100dvh;
+    --app-svh: 100svh;
+  }
+}
+
 @theme inline {
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -341,6 +353,87 @@
   --sidebar-ring: oklch(0.82 0.15 205);
 }
 
+/* Older browsers do not know the newer colour format above: they get the same colours in the
+   classic format. Made from the values above; a browser that knows the newer format skips this. */
+@supports not (color: oklch(0% 0 0)) {
+  :root {
+    --scrim: #020203;
+    --scrim-foreground: #ffffff;
+    --inverse: #f5f5f8;
+    --inverse-foreground: #07070c;
+    --background: #07070c;
+    --foreground: #f5f5f8;
+    --card: #111118;
+    --card-foreground: #f5f5f8;
+    --popover: #15151e;
+    --popover-foreground: #f5f5f8;
+    --primary: #ff0085;
+    --primary-foreground: #ffffff;
+    --primary-glow: #00dff2;
+    --secondary: #1c1c25;
+    --secondary-foreground: #f5f5f8;
+    --muted: #1c1c25;
+    --muted-foreground: #9d9dab;
+    --accent: #2c2c3c;
+    --accent-foreground: #f5f5f8;
+    --destructive: #fd393f;
+    --destructive-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.1);
+    --input: rgba(255, 255, 255, 0.16);
+    --ring: #00dff2;
+    --link: #00dff2;
+    --chart-1: #ff0085;
+    --chart-2: #00dff2;
+    --chart-3: #b37bff;
+    --chart-4: #f9c718;
+    --chart-5: #20c45f;
+    --sidebar: #0a0a11;
+    --sidebar-foreground: #f5f5f8;
+    --sidebar-primary: #ff0085;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1c1c25;
+    --sidebar-accent-foreground: #f5f5f8;
+    --sidebar-border: rgba(255, 255, 255, 0.1);
+    --sidebar-ring: #00dff2;
+  }
+  .dark {
+    --background: #07070c;
+    --foreground: #f5f5f8;
+    --card: #111118;
+    --card-foreground: #f5f5f8;
+    --popover: #15151e;
+    --popover-foreground: #f5f5f8;
+    --primary: #ff0085;
+    --primary-foreground: #ffffff;
+    --primary-glow: #00dff2;
+    --secondary: #1c1c25;
+    --secondary-foreground: #f5f5f8;
+    --muted: #1c1c25;
+    --muted-foreground: #9d9dab;
+    --accent: #2c2c3c;
+    --accent-foreground: #f5f5f8;
+    --destructive: #fd393f;
+    --destructive-foreground: #ffffff;
+    --border: rgba(255, 255, 255, 0.1);
+    --input: rgba(255, 255, 255, 0.16);
+    --ring: #00dff2;
+    --link: #00dff2;
+    --chart-1: #ff0085;
+    --chart-2: #00dff2;
+    --chart-3: #b37bff;
+    --chart-4: #f9c718;
+    --chart-5: #20c45f;
+    --sidebar: #0a0a11;
+    --sidebar-foreground: #f5f5f8;
+    --sidebar-primary: #ff0085;
+    --sidebar-primary-foreground: #ffffff;
+    --sidebar-accent: #1c1c25;
+    --sidebar-accent-foreground: #f5f5f8;
+    --sidebar-border: rgba(255, 255, 255, 0.1);
+    --sidebar-ring: #00dff2;
+  }
+}
+
 @layer base {
   * {
     border-color: var(--color-border);
@@ -414,4 +507,24 @@ video::-webkit-media-controls-loading-panel { display: none !important; opacity:
 @utility neon-active {
   color: var(--primary);
   filter: drop-shadow(0 0 8px color-mix(in oklab, var(--primary) 70%, transparent));
+}
+
+/* Browsers without the colour-mixing function get the same effects written with fixed colours.
+   A browser that has the function skips this. */
+@supports not (color: color-mix(in oklab, red, blue)) {
+  :root {
+    --shadow-glow: 0 0 24px -4px rgba(255, 0, 133, 0.7), 0 0 40px -12px rgba(0, 223, 242, 0.6);
+    --shadow-elegant: 0 16px 40px -16px rgba(255, 0, 133, 0.45);
+  }
+  .bg-hero-fade {
+    background:
+      linear-gradient(to top, rgba(2, 2, 3, 0.92) 0%, rgba(2, 2, 3, 0.4) 45%, transparent 75%),
+      linear-gradient(to right, rgba(2, 2, 3, 0.55), transparent 60%);
+  }
+  .glass {
+    background-color: rgba(7, 7, 12, 0.72);
+  }
+  .neon-active {
+    filter: drop-shadow(0 0 8px rgba(255, 0, 133, 0.7));
+  }
 }

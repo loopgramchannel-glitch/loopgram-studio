@@ -29,7 +29,11 @@ async function feedJson(path: string): Promise<unknown> {
 }
 
 async function watchPagePaths(): Promise<string[]> {
-  const latest = (await feedJson("feed/latest.json")) as { v?: unknown } | null;
+  const latest = (await feedJson("feed/latest.json")) as {
+    v?: unknown;
+    archivePages?: unknown;
+    archiveRevs?: Record<string, unknown>;
+  } | null;
   if (typeof latest?.v !== "number") return [];
   // The 30 most used topics each get a prebuilt page too.
   topicPages = tagPagePaths(await feedJson(`feed/v${latest.v}/tags.json`));
@@ -46,6 +50,12 @@ async function watchPagePaths(): Promise<string[]> {
   for (let shard = 0; shard < 5; shard++) {
     if (add(await feedJson(`feed/v${latest.v}/pool/s${shard}.json`)) < 100) break;
   }
+  // Older videos (archive pages) get their own prebuilt page too, newest archive page first.
+  const archivePages = typeof latest.archivePages === "number" ? Math.floor(latest.archivePages) : 0;
+  for (let k = archivePages - 1; k >= 0 && ids.size < MAX_WATCH_PAGES; k--) {
+    const rev = latest.archiveRevs?.[String(k)];
+    add(await feedJson(`archive/p${k}.r${typeof rev === "number" ? rev : 1}.json`));
+  }
   return [...ids].slice(0, MAX_WATCH_PAGES).map((id) => `/post/${id}`);
 }
 
@@ -59,6 +69,7 @@ const STATIC_BUILD_TARGET = {
   preset: "cloudflare-module",
   output: { dir: "dist", serverDir: "dist/server", publicDir: "dist/client" },
 };
+const BROWSERS = ["es2020", "chrome87", "edge88", "firefox78", "safari14", "ios14"];
 const watchPages = await watchPagePaths();
 
 export default defineConfig({
@@ -93,4 +104,11 @@ export default defineConfig({
     spa: { enabled: BUILDING, maskPath: "/?shell=1" },
   },
   ...(STATIC_BUILD ? { nitro: STATIC_BUILD_TARGET } : {}),
+  // Older phones and computers get code and styles they understand: newer colour and layout
+  // features are written with their classic equivalents first. Nothing looks different.
+  vite: {
+    environments: {
+      client: { build: { target: BROWSERS, cssTarget: BROWSERS } },
+    },
+  },
 });

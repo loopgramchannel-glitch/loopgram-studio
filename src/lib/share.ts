@@ -1,32 +1,9 @@
 import { toast } from "sonner";
+import { copyPlain } from "./browser-safe";
 export type SharePayload = { title?: string; text?: string; url: string };
 
-function legacyCopy(text: string): boolean {
-  try {
-    const ta = document.createElement("textarea");
-    ta.value = text;
-    ta.setAttribute("readonly", "");
-    ta.style.position = "fixed";
-    ta.style.opacity = "0";
-    document.body.appendChild(ta);
-    ta.select();
-    const ok = document.execCommand("copy");
-    document.body.removeChild(ta);
-    return ok;
-  } catch {
-    return false;
-  }
-}
-
 export async function copyText(payload: string) {
-  try {
-    await navigator.clipboard.writeText(payload);
-    toast.success("Link copied");
-    return;
-  } catch {
-    // Clipboard blocked: fall back below.
-  }
-  if (legacyCopy(payload)) toast.success("Link copied");
+  if (await copyPlain(payload)) toast.success("Link copied");
   else toast("Copy this link", { description: payload, duration: 10000 });
 }
 

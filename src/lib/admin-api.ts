@@ -3,6 +3,7 @@
 // actions run through this app's owner functions. The choice is made once, before any change, so
 // a save is never sent twice.
 import { adminPublishFeed, adminStatus, adminUploadUrls } from "./admin.functions";
+import { timeoutSignal } from "./browser-safe";
 import { ADMIN_API_BASE } from "./env";
 import type { PostT } from "./posts";
 import { studioPostDelete, studioPosts, studioPostSave } from "./posts.functions";
@@ -72,7 +73,7 @@ async function send(
           ...(body ? { "content-type": "application/json" } : {}),
         },
         ...(body ? { body: JSON.stringify(body) } : {}),
-        signal: AbortSignal.timeout(body ? LONG_MS : SHORT_MS),
+        signal: timeoutSignal(body ? LONG_MS : SHORT_MS),
       });
     } catch {
       throw new WorkerUnreachable();

@@ -44,16 +44,28 @@ export function shardKey(prefix: string, page = 0): string {
   return `search/idx/${prefix}${page > 0 ? `.p${page}` : ""}.json`;
 }
 
-export type SearchEntry = { id: string; title: string; thumb: string; tags: string[] };
+export type SearchEntry = {
+  id: string;
+  title: string;
+  thumb: string;
+  tags: string[];
+  /** Start of the description, so its words and #hashtags can be found too. */
+  text?: string;
+};
+
+export const SEARCH_TEXT_MAX = 200;
+/** The part of a description that search looks through: one line, at most 200 characters. */
+export const searchText = (description: string): string =>
+  description.replace(/\s+/g, " ").trim().slice(0, SEARCH_TEXT_MAX);
 
 /** Entries that contain every word of the query (a query word may be the start of a longer word). */
-export function matchEntries<T extends { title: string; tags: string[] }>(
+export function matchEntries<T extends { title: string; tags: string[]; text?: string }>(
   entries: T[],
   query: Token[],
 ): T[] {
   if (!query.length) return [];
   return entries.filter((e) => {
-    const words = tokenize(`${e.title} ${e.tags.join(" ")}`).map((t) => t.word);
+    const words = tokenize(`${e.title} ${e.tags.join(" ")} ${e.text ?? ""}`).map((t) => t.word);
     return query.every((q) => words.some((w) => w.startsWith(q.word)));
   });
 }

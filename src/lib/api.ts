@@ -39,14 +39,17 @@ function recall<T>(key: string): T | null {
 }
 
 type Got = { ok: boolean; status: number; data: unknown };
-async function getJson(path: string): Promise<Got> {
+async function getJson(path: string, recheck = false): Promise<Got> {
   // Mock mode (VITE_USE_MOCK=true): 60 made-up posts in the real file shapes, no network at all.
   if (USE_MOCK) return (await import("./mock-feed")).mockJson(path);
   // Already on its way since the page opened (early-feed.ts): use that copy instead of asking again.
-  const early = await takeEarly(path);
+  const early = recheck ? null : await takeEarly(path);
   if (early) return early;
   try {
-    const r = await fetch(`${FEED_BASE}/${path}`);
+    // `recheck` asks the browser to confirm its saved copy is still current before using it.
+    const r = recheck
+      ? await fetch(`${FEED_BASE}/${path}`, { cache: "no-cache" })
+      : await fetch(`${FEED_BASE}/${path}`);
     if (!r.ok) return { ok: false, status: r.status, data: null };
     return { ok: true, status: r.status, data: (await r.json()) as unknown };
   } catch {
@@ -157,6 +160,31 @@ async function loadManifest(bust: boolean): Promise<Manifest | null> {
   return m;
 }
 
+// After a newer feed is found, post and search files (same address, new content) are confirmed
+// with the media address for a while instead of being taken from the browser's saved copy.
+const RECHECK_MS = 10 * 60_000;
+let recheckUntil = 0;
+const rechecking = () => Date.now() < recheckUntil;
+
+/**
+ * Asks whether a newer feed was published since this page loaded it. True = the lists kept in
+ * memory were dropped, so the next read of any list gets the new files. Never throws.
+ */
+export async function checkForUpdate(): Promise<boolean> {
+  if (USE_MOCK) return false;
+  const before = recall<Manifest>("latest");
+  const r = await getJson("feed/latest.json", true);
+  const now = r.ok ? asManifest(r.data) : null;
+  if (!now) return false;
+  manifestAt = Date.now();
+  remember("latest", now);
+  if (before && before.v === now.v && before.updatedAt === now.updatedAt) return false;
+  feedMemo = null;
+  hiddenMemo = null;
+  recheckUntil = Date.now() + RECHECK_MS;
+  return true;
+}
+
 /** A file whose address depends on the manifest. 404 = our manifest is old: refetch it and retry once. */
 async function versioned(path: (m: Manifest) => string): Promise<Got> {
   const m = await fetchManifest();
@@ -259,8 +287,8 @@ export async function searchLocal(query: string): Promise<PostT[]> {
   let pages = 1;
   for (let page = 0; page < Math.min(pages, SEARCH_MAX_PAGES); page++) {
     const path = shardKey(first.prefix, page).split("/").map(encodeURIComponent).join("/");
-    let r = await getJson(path);
-    if (!r.ok && r.status !== 404) r = await getJson(path);
+    let r = await getJson(path, rechecking());
+    if (!r.ok && r.status !== 404) r = await getJson(path, rechecking());
     const data = r.ok ? (r.data as { pages?: unknown; items?: unknown } | null) : null;
     if (!data || !Array.isArray(data.items)) break;
     if (typeof data.pages === "number") pages = data.pages;
@@ -304,8 +332,8 @@ export async function fetchFeed(): Promise<PostT[]> {
 export async function fetchPost(id: string): Promise<PostT | null> {
   if (!POST_ID.test(id)) return null;
   if ((await fetchHidden()).has(id)) return null;
-  let r = await getJson(`post/${id}.json`);
-  if (!r.ok && r.status !== 404) r = await getJson(`post/${id}.json`);
+  let r = await getJson(`post/${id}.json`, rechecking());
+  if (!r.ok && r.status !== 404) r = await getJson(`post/${id}.json`, rechecking());
   if (r.ok) {
     const p = toPost(r.data);
     if (p) {
@@ -337,4 +365,5 @@ export function resetStaticCache() {
   hiddenMemo = null;
   hiddenFlight = null;
   manifestFlight = null;
+  recheckUntil = 0;
 }

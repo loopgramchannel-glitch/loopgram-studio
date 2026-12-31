@@ -1,5 +1,6 @@
 // YouTube-style progressive feed: show a small batch, add the next batch when the viewer nears the bottom.
 import { useEffect, useMemo, useRef, useState } from "react";
+import { canWatchScroll } from "./browser-safe";
 
 export const FEED_BATCH = 16;
 
@@ -17,6 +18,11 @@ export function useReveal(total: number, resetKey: unknown, batch = FEED_BATCH) 
   useEffect(() => {
     const el = ref.current;
     if (!el || shown >= total) return;
+    // A browser that cannot watch scrolling shows the whole list instead of stopping short.
+    if (!canWatchScroll()) {
+      setShown(total);
+      return;
+    }
     const io = new IntersectionObserver(
       (es) => {
         if (es.some((e) => e.isIntersecting)) setShown((s) => nextCount(s, total, batch));

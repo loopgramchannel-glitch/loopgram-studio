@@ -130,6 +130,10 @@ export const newestFirst = (list: PostT[]): PostT[] =>
 // The order a visitor started scrolling keeps its place until they reload: later pages are cut
 // from the same list, so nothing repeats or jumps while they scroll.
 const orders = new Map<HomeTab, PostT[]>();
+/** Forget the kept order: used when a newer feed was published, so the lists are built again. */
+export function resetFeedOrder() {
+  orders.clear();
+}
 async function orderedList(tab: HomeTab, restart: boolean): Promise<PostT[]> {
   const kept = orders.get(tab);
   if (kept && !restart) return kept;

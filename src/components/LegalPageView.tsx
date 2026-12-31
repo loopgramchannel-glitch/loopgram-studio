@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Link } from "@tanstack/react-router";
 import { Check, Copy, Mail } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
+import { copyPlain } from "@/lib/browser-safe";
 import { LinkedText } from "./LinkedText";
 import {
   DEFAULT_CONTACT_EMAIL,
@@ -23,13 +24,9 @@ export function LegalPageView({ pageKey }: { pageKey: LegalKey }) {
     .map((b) => b.trim())
     .filter(Boolean);
   const copyEmail = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* ignore */
-    }
+    if (!(await copyPlain(email))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (

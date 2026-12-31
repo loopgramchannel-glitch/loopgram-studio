@@ -3,6 +3,7 @@
 // and disappears again if that ad then fails to play.
 import { useEffect, useRef, useState } from "react";
 import { Volume2, VolumeX } from "lucide-react";
+import { canWatchScroll } from "@/lib/browser-safe";
 import { NATIVE_CLASS, NATIVE_SCRIPT } from "@/lib/ad-config";
 import { loadVideoAd, ping, type VideoAdT } from "@/lib/video-ad";
 
@@ -177,6 +178,12 @@ export function SponsoredVideo({
     const el = mark.current;
     if (!el || ad || dead) return;
     let alive = true;
+    if (!canWatchScroll()) {
+      void loadVideoAd(zone, backup).then((found) => alive && found && setAd(found));
+      return () => {
+        alive = false;
+      };
+    }
     const io = new IntersectionObserver(
       (es) => {
         if (!es.some((e) => e.isIntersecting)) return;
@@ -196,6 +203,10 @@ export function SponsoredVideo({
   useEffect(() => {
     const el = card.current;
     if (!el) return;
+    if (!canWatchScroll()) {
+      setSeen(true);
+      return;
+    }
     const io = new IntersectionObserver((es) => setSeen(es.some((e) => e.intersectionRatio >= 0.5)), {
       threshold: [0, 0.5, 1],
     });

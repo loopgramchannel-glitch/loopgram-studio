@@ -415,7 +415,7 @@ export function PostVideo({
       <div className="w-full bg-black sm:rounded-xl">
         <div
           className={`overflow-hidden ${box}`}
-          style={vertical ? { height: "calc(100dvh - 3.5rem)", maxHeight: "none" } : undefined}
+          style={vertical ? { height: "calc(var(--app-vh, 100vh) - 3.5rem)", maxHeight: "none" } : undefined}
         >
           <iframe
             src={withAutoplay(src.embed, startT)}
@@ -518,7 +518,7 @@ function NativePlayer({
   // Portrait (9:16 etc.): the player fills the full width and runs down to the bottom of the screen like YouTube Shorts;
   // the whole picture stays visible (object-contain) with a blurred copy filling the sides. Landscape: full width, own ratio.
   const boxStyle = portrait
-    ? { height: `min(calc(100vw / ${r}), calc(100dvh - 3.5rem))` }
+    ? { height: `min(calc(100vw / ${r}), calc(var(--app-vh, 100vh) - 3.5rem))` }
     : { aspectRatio: String(r), maxHeight: "80vh", maxWidth: `min(100%, calc(80vh * ${r}))` };
   return (
     <div className="relative flex w-full justify-center overflow-hidden bg-black sm:rounded-xl">

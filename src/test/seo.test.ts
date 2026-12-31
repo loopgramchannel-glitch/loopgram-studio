@@ -40,3 +40,29 @@ describe("Google SEO", () => {
     expect(videoJsonLd(post({ imageUrl: "", videoUrl: "" }))).toBeNull();
   });
 });
+
+describe("sitemap rules", () => {
+  it("lists every video once, even when two lists hold it", () => {
+    const xml = sitemapXml([post(), post(), post({ id: "old-9" })]);
+    expect(xml.match(/<loc>https:\/\/loopgramchannel\.com\/post\/abc-1<\/loc>/g)).toHaveLength(1);
+    expect(xml).toContain("/post/old-9</loc>");
+  });
+  it("never prints a 1970 date for a video without one", () => {
+    const xml = sitemapXml([post({ createdAt: 0 })]);
+    expect(xml).not.toContain("1970");
+    expect(xml).not.toContain("<lastmod>");
+  });
+  it("gives the direct video file and its length", () => {
+    const xml = sitemapXml([post({ videoUrl: "https://media.example.com/a.mp4", duration: 42.4 })]);
+    expect(xml).toContain("<video:content_loc>https://media.example.com/a.mp4</video:content_loc>");
+    expect(xml).toContain("<video:duration>42</video:duration>");
+    expect(xml).not.toContain("<video:player_loc>");
+  });
+  it("lists topic pages, at most 30", () => {
+    const tags = Array.from({ length: 40 }, (_, i) => `topic-${i}`);
+    const xml = sitemapXml([], { tags, updatedAt: "2026-12-31T10:00:00.000Z" });
+    expect(xml).toContain("<loc>https://loopgramchannel.com/tag/topic-0</loc>");
+    expect(xml.match(/\/tag\//g)).toHaveLength(30);
+    expect(xml).toContain("<lastmod>2026-12-31T10:00:00.000Z</lastmod>");
+  });
+});

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
+import { copyPlain } from "@/lib/browser-safe";
 import { DEFAULT_CONTACT_EMAIL, LEGAL_KEYS, LEGAL_META, type LegalKey } from "@/lib/legal";
 
 const ICONS: Record<LegalKey, typeof Info> = {
@@ -52,13 +53,9 @@ export function MoreMenu() {
   }, [open]);
 
   const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(email);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 2000);
-    } catch {
-      /* ignore */
-    }
+    if (!(await copyPlain(email))) return;
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
   };
 
   return (
@@ -79,7 +76,7 @@ export function MoreMenu() {
         <div
           role="menu"
           aria-label={label}
-          className="absolute right-0 top-full z-50 mt-2 max-h-[calc(100dvh-5rem)] w-64 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border bg-card p-2 text-card-foreground shadow-xl"
+          className="absolute right-0 top-full z-50 mt-2 max-h-[calc(var(--app-vh,100vh)-5rem)] w-64 max-w-[calc(100vw-1rem)] overflow-y-auto rounded-lg border bg-card p-2 text-card-foreground shadow-xl"
         >
           {user && (
             <div className="flex min-w-0 items-center gap-2.5 border-b px-3 py-3">

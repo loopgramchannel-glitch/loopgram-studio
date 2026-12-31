@@ -38,6 +38,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "@/hooks/useAuth";
 import { OWNER_PARAM } from "@/lib/ad-config";
+import { copyPlain } from "@/lib/browser-safe";
 import {
   studioAudit,
   studioHealth,
@@ -1021,12 +1022,11 @@ function SettingsPanel() {
             onClick={() => {
               const key = q.data?.adKey;
               if (!key) return;
-              navigator.clipboard
-                .writeText(`https://loopgramchannel.com/?${OWNER_PARAM}=${key}`)
-                .then(
-                  () => toast.success("Link copied. Open it on your other phone or computer."),
-                  () => toast.error("Could not copy. Press and hold the link instead."),
-                );
+              void copyPlain(`https://loopgramchannel.com/?${OWNER_PARAM}=${key}`).then((ok) =>
+                ok
+                  ? toast.success("Link copied. Open it on your other phone or computer.")
+                  : toast.error("Could not copy. Press and hold the link instead."),
+              );
             }}
           >
             Copy no-ads link

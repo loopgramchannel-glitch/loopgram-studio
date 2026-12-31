@@ -1,4 +1,5 @@
 // YouTube-style home feed: category chips, 16:9 video grid and Shorts shelf.
+import { canWatchScroll } from "@/lib/browser-safe";
 import { Link } from "@tanstack/react-router";
 import { useQuery, useSuspenseInfiniteQuery } from "@tanstack/react-query";
 import { useEffect, useRef, type ReactNode } from "react";
@@ -108,6 +109,11 @@ export function VideoFeed({
   useEffect(() => {
     const el = more.current;
     if (!el || !hasNextPage) return;
+    // A browser that cannot watch scrolling loads the next page straight away.
+    if (!canWatchScroll()) {
+      if (!isFetchingNextPage) void fetchNextPage();
+      return;
+    }
     const io = new IntersectionObserver(
       (es) => {
         if (es.some((e) => e.isIntersecting) && !isFetchingNextPage) void fetchNextPage();

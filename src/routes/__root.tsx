@@ -19,6 +19,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { isChunkLoadError, reloadOnce } from "../lib/chunk-reload";
 import { MEDIA_BASE, PAGE_FEED_BASE, STATIC_SITE, USE_MOCK } from "../lib/env";
 import { earlyFeedScript } from "../lib/early-feed";
+import { startFeedSync } from "../lib/feed-sync";
 
 function NotFoundComponent() {
   return (
@@ -169,6 +170,8 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  // Newly published, edited or removed videos reach an open page without a manual refresh.
+  useEffect(() => startFeedSync(queryClient), [queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>

@@ -3,7 +3,7 @@
 // (worker/) both store exactly what this returns, so there is one file contract.
 import { mixFeed } from "./feed-mix";
 import type { PostT } from "./posts";
-import { shardKey, tagSlug, tokenize, type SearchEntry } from "./search-tokens";
+import { searchText, shardKey, tagSlug, tokenize, type SearchEntry } from "./search-tokens";
 import { parseVideoSource } from "./video-source";
 
 export const POOL_SHARD = 100;
@@ -263,11 +263,21 @@ export function buildSnapshot(
 
   // Search: one file per word prefix, newest 500 entries per page; only changed files are written.
   const byPrefix = new Map<string, SearchEntry[]>();
-  for (const it of items) {
-    const entry: SearchEntry = { id: it.id, title: it.title, thumb: it.thumb, tags: it.tags };
-    const prefixes = new Set(tokenize(`${it.title} ${it.tags.join(" ")}`).map((t) => t.prefix));
+  items.forEach((it, i) => {
+    // Titles, topics and the start of the description (its #hashtags included) are searchable.
+    const text = searchText(ordered[i]?.text ?? "");
+    const entry: SearchEntry = {
+      id: it.id,
+      title: it.title,
+      thumb: it.thumb,
+      tags: it.tags,
+      ...(text ? { text } : {}),
+    };
+    const prefixes = new Set(
+      tokenize(`${it.title} ${it.tags.join(" ")} ${text}`).map((t) => t.prefix),
+    );
     for (const prefix of prefixes) (byPrefix.get(prefix) ?? byPrefix.set(prefix, []).get(prefix)!).push(entry);
-  }
+  });
   const shards: StaticFile[] = [];
   const shardState: Record<string, string> = {};
   for (const [prefix, entries] of byPrefix) {

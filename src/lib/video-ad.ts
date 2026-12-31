@@ -2,6 +2,7 @@
 // the backup network's link only when ExoClick delivered nothing. Never both at once.
 // No ad, a slow answer or a blocked request all mean the same thing: null, and the page shows nothing.
 import { BACKUP_LINK } from "./ad-backup";
+import { timeoutSignal } from "./browser-safe";
 import { SKIP_AFTER, VAST_URL } from "./ad-config";
 
 export type VideoAdT = {
@@ -80,7 +81,7 @@ async function loadVast(start: string, credentials: RequestCredentials): Promise
   let outer: VideoAdT | null = null;
   try {
     for (let hop = 0; hop < 3 && url; hop++) {
-      const r = await fetch(url, { credentials, signal: AbortSignal.timeout(6000) });
+      const r = await fetch(url, { credentials, signal: timeoutSignal(6000) });
       if (!r.ok) return null;
       const { ad, wrapper } = parseVast(await r.text());
       if (!ad) return null;
