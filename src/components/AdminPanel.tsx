@@ -1,5 +1,6 @@
 // The owner's admin page: add a video (converted on this device, sent straight to storage),
 // bring one in from TikTok or YouTube, manage posts, and publish the visitor files.
+import { syncOnce } from "@/lib/feed-sync";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
@@ -152,6 +153,8 @@ function Workspace({ api }: { api: AdminApi }) {
   const refresh = () => {
     void qc.invalidateQueries({ queryKey: POSTS_KEY });
     void qc.invalidateQueries({ queryKey: STATUS_KEY });
+    // The owner's own visitor pages pick the change up too, as soon as it is published.
+    void syncOnce(qc).catch(() => false);
   };
 
   // A large publish runs in steps of 20 files; this keeps the owner told while it does.

@@ -1,4 +1,5 @@
 // Studio: write, upload and manage posts. Shown as picture cards; tap one to preview and edit.
+import { syncOnce } from "@/lib/feed-sync";
 import { ThumbPicker } from "@/components/ThumbPicker";
 import { useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
@@ -53,6 +54,8 @@ export function PostsPanel() {
   const done = () => {
     qc.invalidateQueries({ queryKey: ["studio", "posts"] });
     qc.invalidateQueries({ queryKey: ["posts"] });
+    // The owner's own visitor pages pick the change up too, as soon as it is published.
+    void syncOnce(qc).catch(() => false);
   };
   const save = useMutation({
     mutationFn: (p: PostT) => call(studioPostSave, { post: p }),

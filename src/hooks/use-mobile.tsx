@@ -10,9 +10,14 @@ export function useIsMobile() {
     const onChange = () => {
       setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
     };
-    mql.addEventListener("change", onChange);
+    // Older Safari only knows the earlier addListener form.
+    if (mql.addEventListener) mql.addEventListener("change", onChange);
+    else mql.addListener?.(onChange);
     setIsMobile(window.innerWidth < MOBILE_BREAKPOINT);
-    return () => mql.removeEventListener("change", onChange);
+    return () => {
+      if (mql.removeEventListener) mql.removeEventListener("change", onChange);
+      else mql.removeListener?.(onChange);
+    };
   }, []);
 
   return !!isMobile;

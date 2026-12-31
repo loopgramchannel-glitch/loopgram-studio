@@ -18,6 +18,11 @@ async function readAds() {
 }
 
 export function useAds(place: Place): PlaceAds | null {
-  const q = useQuery({ queryKey: ["ads"], queryFn: readAds, staleTime: 60_000, retry: false });
+  const q = useQuery({ queryKey: ["ads"], queryFn: readAds,
+    staleTime: 60_000,
+    retry: false,
+    // An open page follows the owner's ad switches without a reload.
+    refetchInterval: 5 * 60_000,
+  });
   return q.data ? adsFor(place, q.data.file, q.data.owner) : null;
 }
