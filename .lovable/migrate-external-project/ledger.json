@@ -1,0 +1,86 @@
+[
+  {
+    "capability": "code",
+    "source": "github loopgramchannel-glitch/loopgram-studio (main, 2026-12-31)",
+    "outcome": "copy as-is (same Lovable TanStack Start template)",
+    "status": "verified",
+    "next_action": "368 tests pass 2026-12-31; home and login pages open in the sandbox browser; edits here do not reach the GitHub repository"
+  },
+  {
+    "capability": "schema",
+    "source": "Cloudflare D1 (db/schema.sql)",
+    "outcome": "preserve existing D1 database at owner's request (owner supplied D1 keys)",
+    "status": "verified",
+    "next_action": "read check passed 2026-12-31 (207 posts)"
+  },
+  {
+    "capability": "records",
+    "source": "Cloudflare D1 + static feed files on media CDN",
+    "outcome": "stay in the owner's D1 database, no export needed",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "auth identities",
+    "source": "Firebase email/password",
+    "outcome": "preserve Firebase at owner's request (owner supplied Firebase keys)",
+    "status": "preserved",
+    "next_action": "service account and owner account verified by lookup; owner signs in at /login to verify the full flow"
+  },
+  {
+    "capability": "authorization",
+    "source": "requireOwner() + OWNER_UID",
+    "outcome": "preserve",
+    "status": "preserved",
+    "next_action": "verify with owner sign-in"
+  },
+  {
+    "capability": "uploaded file bytes",
+    "source": "Cloudflare R2",
+    "outcome": "preserve bucket",
+    "status": "blocked",
+    "next_action": "R2 is not enabled on the Cloudflare account (API error 10042 \"Please enable R2 through the Cloudflare Dashboard\", checked 2026-12-31): the owner re-enables R2 in the Cloudflare dashboard; until then no video, thumbnail or feed file loads"
+  },
+  {
+    "capability": "external providers",
+    "source": "Cloudflare (D1, R2, zone purge), Firebase, YouTube Data API",
+    "outcome": "preserve",
+    "status": "blocked",
+    "next_action": "2026-12-31: D1, zone, API token, YouTube, Firebase service account, web key and owner account checks passed; R2 fails with NotEntitled until the owner enables R2"
+  },
+  {
+    "capability": "public endpoints",
+    "source": "sitemap.xml route, worker/ admin API (separate Cloudflare Worker)",
+    "outcome": "preserve; worker/ is deployed by the owner outside Lovable",
+    "status": "preserved",
+    "next_action": "worker/ is deployed by the owner outside Lovable"
+  },
+  {
+    "capability": "schedules",
+    "source": "none (removed by owner's rebuild spec)",
+    "outcome": "none",
+    "status": "verified",
+    "next_action": "none"
+  },
+  {
+    "capability": "secrets",
+    "source": "owner-supplied values in chat",
+    "outcome": "saved as project secrets",
+    "status": "verified",
+    "next_action": "21 keys saved as project secrets 2026-12-31; owner should rotate the keys that were pasted in chat"
+  },
+  {
+    "capability": "cutover",
+    "source": "Cloudflare Pages visitor site + admin Worker",
+    "outcome": "unchanged; this project is a copy",
+    "status": "accepted",
+    "next_action": "none"
+  },
+  {
+    "capability": "verification",
+    "source": "build, tests, preview",
+    "outcome": "pending",
+    "status": "pending",
+    "next_action": "owner sign-in to Studio; media bucket CORS for this app address (browser reads and uploads are refused outside loopgramchannel.com)"
+  }
+]
