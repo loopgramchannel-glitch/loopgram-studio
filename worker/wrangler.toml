@@ -16,7 +16,7 @@ ADMIN_ORIGIN = "https://loopgramchannel.com"
 [[d1_databases]]
 binding = "DB"
 database_name = "loopgramchannel"
-database_id = "5e4bdfaf-6eac-4e46-acee-ea72f2ef714c"
+database_id = "e6c518f4-2b1d-4985-8b79-75e679105022"
 
 [[r2_buckets]]
 binding = "MEDIA"
