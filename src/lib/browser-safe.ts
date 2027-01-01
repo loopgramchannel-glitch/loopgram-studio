@@ -12,7 +12,7 @@ export function timeoutSignal(ms: number): AbortSignal | null {
 
 /** True when the browser can tell when something scrolls into view. */
 export const canWatchScroll = (): boolean =>
-  typeof window !== "undefined" && "IntersectionObserver" in window;
+  typeof window !== "undefined" && typeof window.IntersectionObserver === "function";
 
 function legacyCopy(text: string): boolean {
   try {

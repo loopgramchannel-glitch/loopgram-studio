@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Play } from "lucide-react";
 import { toast } from "sonner";
 import { CAPTURE_BLOCKED_MESSAGE, captureBlocked } from "@/lib/capture-origin";
+import { canWatchScroll } from "@/lib/browser-safe";
 
 let captureWarned = false;
 /** Owner pages only, once per visit: say why a video's picture could not be read. */
@@ -166,7 +167,7 @@ function FrameThumb({ url, title, className }: { url: string; title: string; cla
     const go = () => {
       if (live) setR(null);
     };
-    if (!el || !("IntersectionObserver" in window)) {
+    if (!el || !canWatchScroll()) {
       go();
       return () => {
         live = false;
@@ -629,7 +630,7 @@ function NearImg({ src, priority, className }: { src: string; priority: boolean;
   useEffect(() => {
     const el = ref.current;
     if (near || !el) return;
-    if (!("IntersectionObserver" in window)) {
+    if (!canWatchScroll()) {
       setNear(true);
       return;
     }
